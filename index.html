@@ -1,1 +1,681 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MY ROOM 3D</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #101410;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+#ui {
+  position: absolute;
+  z-index: 5;
+  top: 15px;
+  left: 15px;
+  width: 260px;
+  padding: 16px;
+  background: rgba(15,20,17,.92);
+  border: 1px solid #465448;
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: 19px;
+}
+
+.upload {
+  margin: 12px 0;
+  font-size: 14px;
+  color: #b7c5b8;
+}
+
+.upload input {
+  width: 100%;
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+button {
+  background: #b5e5ad;
+  color: #142016;
+  border: 0;
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: bold;
+  width: 100%;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+#help {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  z-index: 4;
+  color: white;
+  background: rgba(0,0,0,.55);
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 20px;
+  pointer-events: none;
+  color: white;
+  opacity: .8;
+}
+
+#joystick {
+  display: none;
+  position: absolute;
+  z-index: 6;
+  bottom: 35px;
+  left: 30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #ffffff25;
+  border: 2px solid #ffffff50;
+  touch-action: none;
+}
+
+#stick {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #b5e5ad;
+  left: 34px;
+  top: 34px;
+}
+
+#lookHint {
+  display: none;
+  position: absolute;
+  bottom: 40px;
+  right: 15px;
+  color: white;
+  background: #0009;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  #ui {
+    width: 205px;
+    padding: 11px;
+    top: 8px;
+    left: 8px;
+  }
+
+  h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .upload {
+    margin: 9px 0;
+    font-size: 12px;
+  }
+
+  #help {
+    display: none;
+  }
+
+  #joystick,
+  #lookHint {
+    display: block;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  <h2>MY ROOM 3D</h2>
+
+  <div class="upload">
+    Передняя стена
+    <input type="file" id="front" accept="image/*">
+  </div>
+
+  <div class="upload">
+    Задняя стена
+    <input type="file" id="back" accept="image/*">
+  </div>
+
+  <div class="upload">
+    Левая стена
+    <input type="file" id="left" accept="image/*">
+  </div>
+
+  <div class="upload">
+    Правая стена
+    <input type="file" id="right" accept="image/*">
+  </div>
+
+  <button id="start">ВОЙТИ В КОМНАТУ</button>
+  <button id="reset">СБРОСИТЬ ПОЗИЦИЮ</button>
+
+  <div style="font-size:10px;color:#9eae9f;margin-top:12px">
+    MY ROOM 3D · Version 1.1
+  </div>
+</div>
+
+<div id="crosshair">+</div>
+
+<div id="help">
+  WASD — движение<br>
+  Мышь — осмотр<br>
+  ESC — освободить мышь
+</div>
+
+<div id="joystick">
+  <div id="stick"></div>
+</div>
+
+<div id="lookHint">
+  Проводи пальцем по экрану, чтобы осмотреться
+</div>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+// =================================
+// 1. СОЗДАНИЕ 3D-СЦЕНЫ
+// =================================
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x171b18);
+scene.fog = new THREE.Fog(0x171b18, 9, 25);
+
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  100
+);
+
+camera.position.set(0, 1.65, 0);
+camera.rotation.order = 'YXZ';
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderer.setSize(
+  window.innerWidth,
+  window.innerHeight
+);
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+document.body.appendChild(renderer.domElement);
+
+// =================================
+// 2. ОСВЕЩЕНИЕ
+// =================================
+
+scene.add(
+  new THREE.AmbientLight(0xffffff, 1.2)
+);
+
+const light = new THREE.PointLight(
+  0xffffff,
+  35,
+  18
+);
+
+light.position.set(0, 2.5, 0);
+scene.add(light);
+
+// =================================
+// 3. ГЕОМЕТРИЯ КОМНАТЫ
+// =================================
+
+// Размер комнаты
+const W = 8;
+const H = 3.2;
+const D = 8;
+
+function material(color, roughness = 1) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    side: THREE.DoubleSide
+  });
+}
+
+// ВАЖНО:
+// Индекс 2 — потолок.
+// Он полностью отключён через visible:false.
+// Индекс 3 — пол, он тёмный.
+
+const wallMaterials = [
+  material(0xffffff), // Правая стена
+  material(0xffffff), // Левая стена
+
+  new THREE.MeshBasicMaterial({
+    visible: false
+  }), // Потолок отсутствует
+
+  material(0x292d2a), // Тёмный пол
+
+  material(0xffffff), // Передняя стена
+  material(0xffffff)  // Задняя стена
+];
+
+const room = new THREE.Mesh(
+  new THREE.BoxGeometry(W, H, D),
+  wallMaterials
+);
+
+scene.add(room);
+
+// =================================
+// 4. ЗАГРУЗКА ФОТОГРАФИЙ
+// =================================
+
+const textureLoader = new THREE.TextureLoader();
+
+const wallIndexes = {
+  front: 4,
+  back: 5,
+  left: 1,
+  right: 0
+};
+
+for (const [name, index] of Object.entries(wallIndexes)) {
+
+  const input = document.getElementById(name);
+
+  input.addEventListener('change', event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+
+    textureLoader.load(
+      url,
+
+      texture => {
+
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        texture.anisotropy =
+          renderer.capabilities.getMaxAnisotropy();
+
+        const oldMaterial = room.material[index];
+
+        room.material[index] =
+          new THREE.MeshStandardMaterial({
+            map: texture,
+            side: THREE.DoubleSide,
+            roughness: 1
+          });
+
+        oldMaterial.dispose();
+
+        room.material[index].needsUpdate = true;
+
+        URL.revokeObjectURL(url);
+      },
+
+      undefined,
+
+      error => {
+        console.error('Ошибка загрузки фотографии:', error);
+        URL.revokeObjectURL(url);
+        alert('Не удалось загрузить фотографию.');
+      }
+    );
+
+  });
+
+}
+
+// =================================
+// 5. УПРАВЛЕНИЕ КАМЕРОЙ
+// =================================
+
+let yaw = 0;
+let pitch = 0;
+
+let locked = false;
+
+function updateCamera() {
+
+  camera.rotation.set(
+    pitch,
+    yaw,
+    0,
+    'YXZ'
+  );
+
+}
+
+// =================================
+// 6. КЛАВИАТУРА
+// =================================
+
+const keys = {};
+
+document.addEventListener('keydown', event => {
+  keys[event.code] = true;
+});
+
+document.addEventListener('keyup', event => {
+  keys[event.code] = false;
+});
+
+// =================================
+// 7. ОБЗОР МЫШЬЮ
+// =================================
+
+document.addEventListener('mousemove', event => {
+
+  if (!locked) return;
+
+  yaw -= event.movementX * 0.002;
+  pitch -= event.movementY * 0.002;
+
+  pitch = THREE.MathUtils.clamp(
+    pitch,
+    -1.45,
+    1.45
+  );
+
+  updateCamera();
+
+});
+
+// =================================
+// 8. ЗАПУСК И СБРОС
+// =================================
+
+document.getElementById('start').onclick = () => {
+
+  if (window.innerWidth > 700) {
+    renderer.domElement.requestPointerLock();
+  }
+
+};
+
+document.addEventListener('pointerlockchange', () => {
+
+  locked =
+    document.pointerLockElement === renderer.domElement;
+
+});
+
+document.getElementById('reset').onclick = () => {
+
+  camera.position.set(0, 1.65, 0);
+
+  yaw = 0;
+  pitch = 0;
+
+  updateCamera();
+
+};
+
+// =================================
+// 9. МОБИЛЬНЫЙ ДЖОЙСТИК
+// =================================
+
+const joystick = document.getElementById('joystick');
+const stick = document.getElementById('stick');
+
+let joyX = 0;
+let joyY = 0;
+let joyActive = false;
+
+joystick.addEventListener('pointerdown', event => {
+
+  joyActive = true;
+
+  joystick.setPointerCapture(event.pointerId);
+
+  moveStick(event);
+
+});
+
+joystick.addEventListener('pointermove', event => {
+
+  if (joyActive) {
+    moveStick(event);
+  }
+
+});
+
+function moveStick(event) {
+
+  const rect = joystick.getBoundingClientRect();
+
+  let x = event.clientX - rect.left - 60;
+  let y = event.clientY - rect.top - 60;
+
+  const length = Math.sqrt(x*x + y*y);
+
+  if (length > 40) {
+    x = x / length * 40;
+    y = y / length * 40;
+  }
+
+  joyX = x / 40;
+  joyY = y / 40;
+
+  stick.style.left = (34 + x) + 'px';
+  stick.style.top = (34 + y) + 'px';
+
+}
+
+function stopJoystick() {
+
+  joyActive = false;
+
+  joyX = 0;
+  joyY = 0;
+
+  stick.style.left = '34px';
+  stick.style.top = '34px';
+
+}
+
+joystick.addEventListener('pointerup', stopJoystick);
+joystick.addEventListener('pointercancel', stopJoystick);
+
+// =================================
+// 10. ОБЗОР ПАЛЬЦЕМ НА ТЕЛЕФОНЕ
+// =================================
+
+let lookTouch = null;
+
+renderer.domElement.addEventListener('pointerdown', event => {
+
+  if (event.pointerType !== 'touch') return;
+
+  if (
+    event.clientX < 165 &&
+    event.clientY > window.innerHeight - 180
+  ) return;
+
+  lookTouch = {
+    x: event.clientX,
+    y: event.clientY
+  };
+
+  renderer.domElement.setPointerCapture(event.pointerId);
+
+});
+
+renderer.domElement.addEventListener('pointermove', event => {
+
+  if (!lookTouch || event.pointerType !== 'touch') return;
+
+  const dx = event.clientX - lookTouch.x;
+  const dy = event.clientY - lookTouch.y;
+
+  yaw -= dx * 0.006;
+  pitch -= dy * 0.006;
+
+  pitch = THREE.MathUtils.clamp(
+    pitch,
+    -1.45,
+    1.45
+  );
+
+  lookTouch = {
+    x: event.clientX,
+    y: event.clientY
+  };
+
+  updateCamera();
+
+});
+
+renderer.domElement.addEventListener('pointerup', () => {
+  lookTouch = null;
+});
+
+renderer.domElement.addEventListener('pointercancel', () => {
+  lookTouch = null;
+});
+
+// =================================
+// 11. ДВИЖЕНИЕ И ГРАНИЦЫ КОМНАТЫ
+// =================================
+
+const direction = new THREE.Vector3();
+
+const clock = new THREE.Clock();
+
+function animate() {
+
+  requestAnimationFrame(animate);
+
+  const delta = Math.min(
+    clock.getDelta(),
+    0.05
+  );
+
+  let forward = 0;
+  let sideways = 0;
+
+  if (keys.KeyW || keys.ArrowUp) forward += 1;
+  if (keys.KeyS || keys.ArrowDown) forward -= 1;
+
+  if (keys.KeyD || keys.ArrowRight) sideways += 1;
+  if (keys.KeyA || keys.ArrowLeft) sideways -= 1;
+
+  forward += -joyY;
+  sideways += joyX;
+
+  const length = Math.sqrt(
+    forward * forward + sideways * sideways
+  );
+
+  if (length > 1) {
+    forward /= length;
+    sideways /= length;
+  }
+
+  const speed = 3;
+
+  direction.set(
+    -Math.sin(yaw) * forward +
+      Math.cos(yaw) * sideways,
+
+    0,
+
+    -Math.cos(yaw) * forward -
+      Math.sin(yaw) * sideways
+  );
+
+  camera.position.x += direction.x * speed * delta;
+  camera.position.z += direction.z * speed * delta;
+
+  // Границы комнаты
+
+  const limitX = W / 2 - 0.35;
+  const limitZ = D / 2 - 0.35;
+
+  camera.position.x = THREE.MathUtils.clamp(
+    camera.position.x,
+    -limitX,
+    limitX
+  );
+
+  camera.position.z = THREE.MathUtils.clamp(
+    camera.position.z,
+    -limitZ,
+    limitZ
+  );
+
+  renderer.render(scene, camera);
+
+}
+
+animate();
+
+// =================================
+// 12. АДАПТАЦИЯ ПОД ЭКРАН
+// =================================
+
+window.addEventListener('resize', () => {
+
+  camera.aspect =
+    window.innerWidth / window.innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+
+});
+
+</script>
+
+</body>
+</html>
+
