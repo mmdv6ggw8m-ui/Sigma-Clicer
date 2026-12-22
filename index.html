@@ -1,1 +1,1108 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101116">
+<title>CASE WORLD</title>
+
+<style>
+*{box-sizing:border-box}
+html{
+ min-height:100%;
+ height:auto;
+ overflow-y:auto;
+ -webkit-overflow-scrolling:touch;
+}
+body{
+ margin:0;
+ min-height:100vh;
+ min-height:100dvh;
+ height:auto;
+ overflow-x:hidden;
+ overflow-y:auto;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y;
+ background:#101116;
+ color:#f5f5f7;
+ font-family:-apple-system,BlinkMacSystemFont,Arial;
+ padding-bottom:110px;
+}
+header{
+ height:65px;padding:0 18px;background:#191b23;
+ border-bottom:1px solid #30323b;display:flex;
+ align-items:center;justify-content:space-between;
+ position:sticky;top:0;z-index:10
+}
+.logo{font-size:20px;font-weight:900;letter-spacing:2px}
+.logo span{color:#f5a623}
+.balance{font-weight:800;color:#ffc04b}
+main{
+ max-width:650px;margin:auto;padding:17px;
+ padding-bottom:35px;
+ min-height:calc(100vh - 65px);
+}
+h2{font-size:21px;margin:12px 0}
+h3{margin:8px 0}
+.small{font-size:12px;color:#9295a2;line-height:1.5}
+.card{
+ background:#1b1d26;border:1px solid #30333e;
+ border-radius:17px;padding:16px;margin-bottom:14px
+}
+.hero{
+ text-align:center;padding:24px 15px;
+ background:linear-gradient(145deg,#29202b,#171820);
+ border:1px solid #55402f;border-radius:20px
+}
+.hero-art{width:125px;height:110px;margin:12px auto}
+button{
+ border:0;border-radius:11px;padding:13px 17px;
+ background:#f5a623;color:#17120a;font-weight:800;
+ font-size:13px;cursor:pointer
+}
+button:disabled{opacity:.35}
+.secondary{background:#30333e;color:white}
+.small-btn{padding:9px 11px;font-size:11px}
+.price{color:#ffc04b;font-weight:800}
+.hidden{display:none!important}
+.case-grid,.item-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px
+}
+.case{
+ border:1px solid #353945;background:#20222c;
+ border-radius:16px;padding:12px;text-align:center;min-width:0
+}
+.case-art{height:105px;width:100%;margin:auto}
+.case-name{font-weight:800;font-size:14px}
+.case-category{font-size:10px;letter-spacing:1px;margin:5px}
+.case button{width:100%;margin-top:7px}
+.grey-border{border-color:#858b99}
+.blue-border{border-color:#438fff}
+.red-border{border-color:#f05252}
+.item{
+ background:#22242e;border:1px solid #393d49;
+ border-radius:14px;padding:11px;text-align:center;min-width:0
+}
+.item-art{height:88px;width:100%;margin:auto}
+.item-name{font-weight:800;font-size:13px}
+.item-rarity{font-size:10px;font-weight:800;margin:5px}
+.item-price{color:#ffc04b;font-size:12px;font-weight:800}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#191b23;border-top:1px solid #30323b;
+ display:flex;justify-content:space-around;
+ padding:9px 0 calc(9px + env(safe-area-inset-bottom));
+ z-index:20
+}
+nav button{
+ background:none;color:#9699a6;padding:7px 12px;
+ font-size:12px;line-height:1.5
+}
+nav button.active{color:#ffb32e}
+.progress{
+ height:8px;background:#343640;border-radius:10px;overflow:hidden
+}
+.progress>div{height:100%;background:#e8a638}
+#roulette{display:none;margin:20px 0;text-align:center}
+.roulette-frame{
+ position:relative;overflow:hidden;background:#11131a;
+ border:1px solid #454956;border-radius:15px;padding:14px 0
+}
+.pointer{
+ position:absolute;z-index:3;top:0;bottom:0;left:50%;
+ width:3px;background:#ffb52e;transform:translateX(-50%);
+ box-shadow:0 0 12px #ffb52e;pointer-events:none
+}
+.pointer:before{
+ content:"▼";position:absolute;top:-3px;left:50%;
+ transform:translateX(-50%);color:#ffb52e
+}
+.pointer:after{
+ content:"▲";position:absolute;bottom:-3px;left:50%;
+ transform:translateX(-50%);color:#ffb52e
+}
+.roulette-track{
+ display:flex;gap:8px;width:max-content;
+ transform:translateX(0);will-change:transform
+}
+.roll-item{
+ flex:0 0 108px;height:116px;background:#242630;
+ border:1px solid #444753;border-radius:10px;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;padding:5px;gap:3px
+}
+.roll-art{width:65px;height:65px}
+.roll-name{font-size:10px;font-weight:700}
+.roll-value{font-size:10px;color:#ffc04b}
+.winner{box-shadow:0 0 18px #f5a623;background:#37303a}
+#result{
+ display:none;margin-top:15px;padding:20px;
+ border:1px solid #f5a623;border-radius:16px;
+ background:#29202b;text-align:center
+}
+.result-art{width:150px;height:135px;margin:8px auto}
+.result-value{font-size:25px;color:#ffc04b;font-weight:900}
+.empty{
+ padding:25px;text-align:center;color:#8e919e;
+ background:#1b1d26;border-radius:14px
+}
+.back{margin:0 0 12px}
+.case-slot{position:relative}
+.case-slot button{width:100%}
+.case-slot .case-art{height:100px}
+.case-type{font-size:11px;color:#a6a9b5}
+.case-open-btn{margin-top:10px}
+.section-label{font-size:12px;color:#9699a6;margin:20px 0 10px}
+
+/* Админ-панель */
+.admin-login{
+ margin-top:20px;
+ border:1px solid #393d49;
+ background:#1b1d26;
+ border-radius:15px;
+ padding:15px
+}
+.admin-login input,.admin-panel input,.admin-panel select{
+ width:100%;
+ min-width:0;
+ padding:13px;
+ border-radius:10px;
+ border:1px solid #414550;
+ background:#11131a;
+ color:white;
+ font-size:16px;
+ outline:none;
+ margin:8px 0
+}
+.admin-login input{
+ text-align:center;
+ letter-spacing:7px;
+ font-weight:900;
+ text-transform:uppercase
+}
+.admin-panel{
+ margin-top:15px;
+ border:1px solid #b77b26;
+ background:linear-gradient(145deg,#28221c,#191b23);
+ border-radius:17px;
+ padding:16px
+}
+.admin-panel h2{color:#ffc04b}
+.admin-panel button{width:100%;margin-top:7px}
+.admin-action{
+ background:#22242e;
+ border:1px solid #454956;
+ border-radius:12px;
+ padding:13px;
+ margin-top:12px
+}
+.admin-label{
+ font-size:12px;
+ color:#aeb1bc;
+ font-weight:700
+}
+.admin-message{
+ min-height:18px;
+ color:#ffc04b;
+ font-size:12px;
+ margin-top:8px
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">CASE <span>WORLD</span></div>
+ <div class="balance">★ <span id="balance">0.00</span></div>
+</header>
+
+<main>
+
+<section id="home">
+ <h2>Главная</h2>
+
+ <div class="hero">
+  <div class="small">ТВОЙ БЕСПЛАТНЫЙ КЕЙС</div>
+  <div class="hero-art" id="freeArt"></div>
+  <h2>Ежедневный кейс</h2>
+  <p class="small" id="timer">Доступен</p>
+  <button id="freeButton" onclick="acquireCase('free')">ПОЛУЧИТЬ КЕЙС</button>
+ </div>
+
+ <div class="card">
+  <div style="display:flex;justify-content:space-between">
+   <b>Получено сегодня</b><b id="dailyCount">0 / 10</b>
+  </div>
+  <div class="progress" style="margin-top:12px">
+   <div id="dailyBar" style="width:0%"></div>
+  </div>
+  <p class="small" id="dailyText">Осталось 10 кейсов</p>
+ </div>
+
+ <h2>Статистика</h2>
+ <div class="card">
+  <p>Баланс: <b class="price" id="statBalance">0 ⭐</b></p>
+  <p>Стоимость предметов: <b class="price" id="totalValue">0 ⭐</b></p>
+  <p>Предметов: <b id="count">0</b></p>
+  <p>Закрытых кейсов: <b id="caseCount">0</b></p>
+  <p>Всего открыто: <b id="opened">0</b></p>
+ </div>
+
+ <!-- Вход в админ-панель -->
+ <div class="admin-login">
+  <div class="small">АДМИНИСТРАТИВНЫЙ ДОСТУП</div>
+  <input
+   id="adminCodeInput"
+   type="text"
+   maxlength="4"
+   placeholder="••••"
+   autocomplete="off"
+   autocapitalize="characters"
+   spellcheck="false"
+  >
+  <button style="width:100%" onclick="checkAdminCode()">ВОЙТИ</button>
+  <div class="admin-message" id="adminLoginMessage"></div>
+ </div>
+
+ <!-- Сама админ-панель -->
+ <div id="adminPanel" class="admin-panel hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+   <h2>⚙ Админ-панель</h2>
+   <button class="secondary small-btn" onclick="closeAdmin()">ЗАКРЫТЬ</button>
+  </div>
+
+  <p class="small">Управление игровым балансом и кейсами.</p>
+
+  <div class="admin-action">
+   <div class="admin-label">ДОБАВИТЬ ИГРОВЫЕ ЗВЁЗДЫ</div>
+   <input id="adminStars" type="number" min="0.01" step="0.01" placeholder="Например, 100">
+   <button onclick="adminAddStars()">ДОБАВИТЬ ЗВЁЗДЫ</button>
+  </div>
+
+  <div class="admin-action">
+   <div class="admin-label">ВЫДАТЬ ЗАКРЫТЫЙ КЕЙС</div>
+   <select id="adminCaseSelect">
+    <option value="stone">Каменный</option>
+    <option value="steel">Стальной</option>
+    <option value="sapphire">Сапфировый</option>
+    <option value="frozen">Ледяной</option>
+    <option value="fire">Огненный</option>
+    <option value="emperor">Императорский</option>
+   </select>
+   <button onclick="adminGiveCase()">ВЫДАТЬ КЕЙС</button>
+  </div>
+
+  <div class="admin-action">
+   <div class="admin-label">ДНЕВНОЙ ЛИМИТ</div>
+   <p class="small">Сбросить счётчик полученных сегодня кейсов.</p>
+   <button class="secondary" onclick="adminResetDaily()">СБРОСИТЬ ЛИМИТ</button>
+  </div>
+
+  <div class="admin-action">
+   <div class="admin-label">СТАТИСТИКА</div>
+   <p class="small" id="adminStats"></p>
+   <button class="secondary" onclick="updateAdminStats()">ОБНОВИТЬ СТАТИСТИКУ</button>
+  </div>
+
+  <div class="admin-message" id="adminMessage"></div>
+ </div>
+</section>
+
+<section id="shop" class="hidden">
+ <h2>Магазин кейсов</h2>
+ <p class="small">Покупай кейсы и сохраняй их в инвентаре. Открывать их можно когда захочешь.</p>
+
+ <h2 style="color:#aeb3c0">Серые кейсы</h2>
+ <div class="case-grid" id="greyCases"></div>
+
+ <h2 style="color:#559cff;margin-top:25px">Синие кейсы</h2>
+ <div class="case-grid" id="blueCases"></div>
+
+ <h2 style="color:#ff6969;margin-top:25px">Красные кейсы</h2>
+ <div class="case-grid" id="redCases"></div>
+
+ <div id="caseDetails" class="hidden">
+  <hr>
+  <button class="secondary small-btn" onclick="hideDetails()">← НАЗАД</button>
+  <div id="caseDetailsContent"></div>
+ </div>
+</section>
+
+<section id="inventory" class="hidden">
+ <h2>Мой инвентарь</h2>
+
+ <div class="card">
+  <div class="small">СТОИМОСТЬ КОЛЛЕКЦИИ</div>
+  <h2 class="price" id="inventoryValue">0 ⭐</h2>
+  <p class="small">Оценочная стоимость найденных предметов.</p>
+ </div>
+
+ <h2>Закрытые кейсы</h2>
+ <p class="small">Выбери кейс, чтобы запустить рулетку.</p>
+ <div class="case-grid" id="caseInventory"></div>
+
+ <h2 style="margin-top:28px">Мои предметы</h2>
+ <div id="inventoryGrid" class="item-grid"></div>
+</section>
+
+<section id="opening" class="hidden">
+ <button class="secondary small-btn" onclick="backToInventory()">← В ИНВЕНТАРЬ</button>
+
+ <div class="hero" style="margin-top:12px">
+  <div class="small">ЗАКРЫТЫЙ КЕЙС</div>
+  <div class="hero-art" id="openingArt"></div>
+  <h2 id="openingName"></h2>
+  <p class="small">Кейс находится в твоём инвентаре.</p>
+  <button id="startButton" onclick="startOpening()">ОТКРЫТЬ КЕЙС</button>
+ </div>
+
+ <div id="roulette">
+  <h2>Открытие кейса</h2>
+  <div class="roulette-frame">
+   <div class="pointer"></div>
+   <div class="roulette-track" id="track"></div>
+  </div>
+  <p class="small" id="rollStatus">Подготовка...</p>
+ </div>
+
+ <div id="result">
+  <div class="small">ТВОЙ НОВЫЙ ПРЕДМЕТ</div>
+  <div class="result-art" id="resultArt"></div>
+  <h2 id="resultName"></h2>
+  <div class="item-rarity" id="resultRarity"></div>
+  <div class="result-value" id="resultValue"></div>
+  <p class="small">Предмет добавлен в коллекцию.</p>
+  <button onclick="finishOpening()">ЗАБРАТЬ ПРЕДМЕТ</button>
+ </div>
+</section>
+
+</main>
+
+<nav>
+ <button class="active" onclick="tab('home',this)">⌂<br>Главная</button>
+ <button onclick="tab('shop',this)">▣<br>Магазин</button>
+ <button onclick="tab('inventory',this)">▤<br>Инвентарь</button>
+</nav>
+
+<script>
+const DAILY_LIMIT=10;
+const FREE_DELAY=12*60*60*1000;
+const ADMIN_CODE="CW27";
+
+const rarities={
+ grey:{name:"Серый",min:.25,max:1,color:"#9298a4"},
+ white:{name:"Белый",min:1,max:3,color:"#e4e6ed"},
+ green:{name:"Зелёный",min:3,max:10,color:"#35c77b"},
+ blue:{name:"Синий",min:10,max:15,color:"#438fff"},
+ purple:{name:"Фиолетовый",min:15,max:45,color:"#b15cff"},
+ gold:{name:"Золотой",min:45,max:60,color:"#ffc044"},
+ divine:{name:"Божественный",min:60,max:100,color:"#ff6848"}
+};
+
+const probabilities={
+ grey:{grey:85,white:5,green:6,blue:2.8,purple:1,gold:.18,divine:.02},
+ blue:{grey:50,white:20,green:15,blue:8,purple:5,gold:1.8,divine:.2},
+ red:{grey:20,white:15,green:25,blue:18,purple:13,gold:7,divine:2}
+};
+
+const items={
+ grey:[
+ ["stone","Осколок гранита","grey","rock"],
+ ["dust","Каменная пыль","grey","crystal"],
+ ["iron","Железный обломок","grey","bar"],
+ ["slate","Тёмный сланец","grey","rock2"],
+ ["pebble","Серый минерал","grey","crystal2"],
+ ["metal","Металлическая пластина","grey","bar2"],
+ ["ore","Необработанная руда","grey","ore"],
+ ["shard","Серый осколок","grey","shard"],
+ ["cube","Каменный куб","grey","cube"],
+ ["fossil","Древний фрагмент","grey","rock3"]],
+ white:[
+ ["quartz","Белый кварц","white","crystal"],
+ ["ivory","Светлый минерал","white","rock"],
+ ["pearl","Лунная жемчужина","white","sphere"],
+ ["frost","Ледяной осколок","white","shard"],
+ ["marble","Белый мрамор","white","cube"],
+ ["opal","Молочный опал","white","sphere2"],
+ ["prism","Белая призма","white","crystal2"],
+ ["salt","Кристалл соли","white","shard2"],
+ ["diamond","Малый алмаз","white","diamond"],
+ ["moon","Лунный камень","white","sphere3"]],
+ green:[
+ ["emerald","Изумрудный осколок","green","crystal"],
+ ["jade","Нефритовый камень","green","rock"],
+ ["moss","Малахит","green","sphere"],
+ ["venom","Зелёный кристалл","green","shard"],
+ ["forest","Лесной минерал","green","crystal2"],
+ ["leaf","Природная реликвия","green","diamond"],
+ ["toxic","Токсичный осколок","green","cube"],
+ ["vital","Камень жизни","green","sphere2"],
+ ["relic","Зелёный артефакт","green","ore"],
+ ["jadecore","Ядро нефрита","green","crystal3"]],
+ blue:[
+ ["sapphire","Сапфир","blue","crystal"],
+ ["ocean","Океанический кристалл","blue","shard"],
+ ["ice","Ледяное ядро","blue","diamond"],
+ ["azure","Лазурный минерал","blue","sphere"],
+ ["storm","Грозовой камень","blue","ore"],
+ ["glacier","Ледник","blue","crystal2"],
+ ["wave","Морская реликвия","blue","cube"],
+ ["sky","Небесный осколок","blue","shard2"],
+ ["deep","Глубинный сапфир","blue","diamond2"],
+ ["frozen","Замороженное ядро","blue","crystal3"]],
+ purple:[
+ ["amethyst","Аметист","purple","crystal"],
+ ["void","Кристалл пустоты","purple","diamond"],
+ ["magic","Магический камень","purple","sphere"],
+ ["shadow","Теневая реликвия","purple","shard"],
+ ["arcane","Тайный артефакт","purple","crystal2"],
+ ["phantom","Призрачный минерал","purple","diamond2"],
+ ["night","Ночной осколок","purple","ore"],
+ ["dream","Кристалл сна","purple","sphere2"],
+ ["chaos","Ядро хаоса","purple","cube"],
+ ["mystic","Мистический алмаз","purple","crystal3"]],
+ gold:[
+ ["sun","Солнечный камень","gold","crystal"],
+ ["crown","Золотая реликвия","gold","crown"],
+ ["king","Королевский минерал","gold","diamond"],
+ ["aurum","Аурум","gold","bar"],
+ ["phoenix","Сердце феникса","gold","sphere"],
+ ["eternal","Вечный кристалл","gold","crystal2"],
+ ["royal","Императорский осколок","gold","shard"],
+ ["light","Светоч","gold","diamond2"],
+ ["goldcore","Золотое ядро","gold","cube"],
+ ["legend","Легендарный артефакт","gold","crown"]],
+ divine:[
+ ["cosmos","Сердце космоса","divine","sphere"],
+ ["genesis","Ядро мироздания","divine","crystal"],
+ ["eternity","Вечность","divine","diamond"],
+ ["godstone","Божественный камень","divine","cube"],
+ ["universe","Вселенная","divine","sphere2"],
+ ["infinity","Бесконечность","divine","crystal2"],
+ ["celestial","Небесная реликвия","divine","crown"],
+ ["dimension","Межпространственный кристалл","divine","diamond2"],
+ ["origin","Первозданное ядро","divine","sphere3"],
+ ["absolute","Абсолют","divine","crystal3"]]
+};
+
+const cases={
+ stone:{name:"Каменный",category:"grey",price:5,items:["stone","dust","iron","slate","quartz","ivory","emerald","sapphire","amethyst","sun","cosmos"]},
+ steel:{name:"Стальной",category:"grey",price:12,items:["pebble","metal","ore","shard","pearl","frost","jade","ocean","void","crown","genesis"]},
+ sapphire:{name:"Сапфировый",category:"blue",price:25,items:["stone","iron","quartz","opal","emerald","venom","sapphire","ice","amethyst","sun","cosmos"]},
+ frozen:{name:"Ледяной",category:"blue",price:45,items:["slate","metal","pearl","prism","moss","forest","azure","glacier","shadow","phoenix","eternity"]},
+ fire:{name:"Огненный",category:"red",price:80,items:["iron","ore","diamond","moon","emerald","jade","storm","deep","magic","king","universe"]},
+ emperor:{name:"Императорский",category:"red",price:150,items:["fossil","cube","opal","diamond","relic","jadecore","frozen","sky","chaos","legend","absolute"]}
+};
+
+function getItem(id){
+ for(const list of Object.values(items)){
+  const found=list.find(x=>x[0]===id);
+  if(found)return found;
+ }
+ return null;
+}
+
+function svgArt(id){
+ const item=getItem(id);
+ if(!item)return "";
+ const type=item[3],c=rarities[item[2]].color;
+ const shapes={
+ rock:'<path d="M25 67 L12 42 L27 15 L65 10 L91 39 L76 77 L42 91 Z"/>',
+ rock2:'<path d="M15 52 L35 15 L78 24 L90 62 L58 89 L22 78 Z"/>',
+ rock3:'<path d="M14 60 L24 25 L58 12 L90 44 L73 85 L30 83 Z"/>',
+ crystal:'<path d="M50 5 L84 31 L69 83 L31 83 L16 31 Z"/><path d="M50 5 L50 83 M16 31 L84 31 M50 5 L31 83 M50 5 L69 83"/>',
+ crystal2:'<path d="M50 7 L90 38 L69 88 L30 88 L10 38 Z"/><path d="M50 7 L50 88 M10 38 L90 38"/>',
+ crystal3:'<path d="M50 4 L95 43 L64 91 L19 75 L8 36 Z"/><path d="M50 4 L64 91 M50 4 L19 75"/>',
+ shard:'<path d="M43 5 L78 30 L62 94 L21 65 Z"/>',
+ shard2:'<path d="M55 5 L89 53 L44 91 L18 40 Z"/>',
+ bar:'<path d="M18 29 L72 17 L87 40 L32 53 Z M32 53 L32 78 L87 64 L87 40"/>',
+ bar2:'<path d="M17 37 L73 22 L89 46 L33 62 Z"/>',
+ ore:'<path d="M20 24 L60 8 L91 37 L75 83 L28 88 L9 55 Z"/>',
+ cube:'<path d="M50 7 L90 28 L90 72 L50 94 L10 72 L10 28 Z M10 28 L50 50 L90 28 M50 50 L50 94"/>',
+ sphere:'<circle cx="50" cy="50" r="37"/><path d="M20 35 Q50 8 80 35 M20 65 Q50 92 80 65"/>',
+ sphere2:'<circle cx="50" cy="50" r="35"/><path d="M50 15 L50 85 M15 50 L85 50"/>',
+ sphere3:'<circle cx="50" cy="50" r="37"/><path d="M20 25 Q55 50 80 75 M80 25 Q45 50 20 75"/>',
+ diamond:'<path d="M50 6 L89 39 L50 94 L11 39 Z"/><path d="M11 39 L89 39 M50 6 L50 94"/>',
+ diamond2:'<path d="M50 5 L90 32 L72 86 L28 86 L10 32 Z"/>',
+ crown:'<path d="M10 35 L30 53 L50 17 L70 53 L90 35 L82 82 L18 82 Z"/>'
+ };
+ const shape=shapes[type]||shapes.crystal;
+ const gid="g"+id;
+ return `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#101116"/></linearGradient></defs>
+ <ellipse cx="50" cy="92" rx="33" ry="5" fill="${c}" opacity=".22"/>
+ <g fill="url(#${gid})" stroke="${c}" stroke-width="2" stroke-linejoin="round">${shape}</g>
+ </svg>`;
+}
+
+function caseArt(category,id){
+ const color=category==="grey"?"#a4aab5":category==="blue"?"#438fff":"#ed4b4b";
+ return `<svg viewBox="0 0 120 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="crate${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#171923"/></linearGradient></defs>
+ <ellipse cx="60" cy="92" rx="47" ry="6" fill="${color}" opacity=".2"/>
+ <path d="M13 30 L60 9 L107 30 L60 52 Z" fill="${color}" stroke="#fff" stroke-opacity=".4"/>
+ <path d="M13 30 L60 52 L60 89 L13 66 Z" fill="url(#crate${id})" stroke="${color}"/>
+ <path d="M107 30 L60 52 L60 89 L107 66 Z" fill="#171923" stroke="${color}"/>
+ <path d="M60 52 L60 89" stroke="#fff" stroke-opacity=".3"/>
+ <rect x="54" y="46" width="12" height="22" rx="2" fill="${color}"/>
+ </svg>`;
+}
+
+function dayKey(){
+ let d=new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function fresh(){
+ return {
+  balance:0,inventory:[],cases:[],opened:0,
+  lastFree:0,day:dayKey(),daily:0
+ };
+}
+
+function load(){
+ try{
+  let d=JSON.parse(localStorage.getItem("caseworld"));
+  if(!d)return fresh();
+  return {
+   balance:Number(d.balance)||0,
+   inventory:Array.isArray(d.inventory)
+    ?d.inventory.filter(x=>x&&getItem(x.id)).map(x=>({id:x.id,value:Number(x.value)||.25}))
+    :[],
+   cases:Array.isArray(d.cases)
+    ?d.cases.filter(x=>x&&x.id&&(cases[x.id]||x.id==="free"))
+    :[],
+   opened:Number(d.opened)||0,
+   lastFree:Number(d.lastFree)||0,
+   day:d.day||dayKey(),
+   daily:Number(d.daily)||0
+  };
+ }catch(e){return fresh()}
+}
+
+let data=load();
+let selectedCase=null;
+let currentDrop=null;
+let busy=false;
+
+function resetDay(){
+ if(data.day!==dayKey()){
+  data.day=dayKey();
+  data.daily=0;
+ }
+}
+
+function save(){
+ try{
+  localStorage.setItem("caseworld",JSON.stringify(data));
+ }catch(e){
+  alert("Не удалось сохранить данные. Возможно, хранилище переполнено.");
+ }
+ render();
+}
+
+function fmt(n){return Number(n).toFixed(2)}
+function inventoryValue(){return data.inventory.reduce((s,x)=>s+x.value,0)}
+
+function render(){
+ resetDay();
+ document.getElementById("balance").textContent=fmt(data.balance);
+ document.getElementById("statBalance").textContent=fmt(data.balance)+" ⭐";
+ document.getElementById("totalValue").textContent=fmt(inventoryValue())+" ⭐";
+ document.getElementById("inventoryValue").textContent=fmt(inventoryValue())+" ⭐";
+ document.getElementById("count").textContent=data.inventory.length;
+ document.getElementById("caseCount").textContent=data.cases.length;
+ document.getElementById("opened").textContent=data.opened;
+ document.getElementById("dailyCount").textContent=data.daily+" / 10";
+ document.getElementById("dailyBar").style.width=Math.min(100,data.daily*10)+"%";
+ document.getElementById("dailyText").textContent=
+  data.daily>=10?"Дневной лимит исчерпан":"Осталось "+(10-data.daily)+" кейсов";
+ renderInventory();
+ updateTimer();
+}
+
+function updateTimer(){
+ resetDay();
+ const btn=document.getElementById("freeButton");
+ const rem=FREE_DELAY-(Date.now()-data.lastFree);
+
+ if(data.daily>=10){
+  btn.disabled=true;
+  document.getElementById("timer").textContent="Дневной лимит исчерпан";
+ }else if(rem<=0){
+  btn.disabled=false;
+  document.getElementById("timer").textContent="Кейс доступен!";
+ }else{
+  btn.disabled=true;
+  const h=Math.floor(rem/3600000);
+  const m=Math.floor(rem%3600000/60000);
+  const s=Math.floor(rem%60000/1000);
+  document.getElementById("timer").textContent=`Следующий кейс через ${h}ч ${m}м ${s}с`;
+ }
+}
+setInterval(updateTimer,1000);
+
+// Получение кейса — рулетка здесь НЕ запускается.
+function acquireCase(id){
+ resetDay();
+ if(busy)return;
+
+ if(data.daily>=DAILY_LIMIT){
+  alert("Достигнут лимит 10 кейсов в сутки.");
+  return;
+ }
+
+ let c;
+ if(id==="free"){
+  if(Date.now()-data.lastFree<FREE_DELAY){
+   alert("Бесплатный кейс ещё не готов.");
+   return;
+  }
+  c={id:"free",name:"Ежедневный кейс",category:"grey",price:0};
+  data.lastFree=Date.now();
+ }else{
+  c=cases[id];
+  if(!c)return;
+  if(data.balance<c.price){
+   alert("Недостаточно игровых звёзд.");
+   return;
+  }
+  data.balance=Math.round((data.balance-c.price)*100)/100;
+ }
+
+ data.cases.push({id:c.id,received:Date.now()});
+ data.daily++;
+ save();
+ alert("Кейс добавлен в твой инвентарь! Теперь ты можешь открыть его в любое время.");
+}
+
+function renderInventory(){
+ const grid=document.getElementById("inventoryGrid");
+ grid.innerHTML="";
+
+ if(!data.inventory.length){
+  grid.innerHTML='<div class="empty" style="grid-column:1/-1">Предметов пока нет.</div>';
+ }
+
+ [...data.inventory].reverse().forEach(x=>{
+  const item=getItem(x.id);
+  if(!item)return;
+  const r=rarities[item[2]];
+  const div=document.createElement("div");
+  div.className="item";
+  div.style.borderColor=r.color;
+  div.innerHTML=`
+   <div class="item-art">${svgArt(item[0])}</div>
+   <div class="item-name">${item[1]}</div>
+   <div class="item-rarity" style="color:${r.color}">${r.name}</div>
+   <div class="item-price">★ ${fmt(x.value)}</div>`;
+  grid.appendChild(div);
+ });
+
+ const cg=document.getElementById("caseInventory");
+ cg.innerHTML="";
+
+ if(!data.cases.length){
+  cg.innerHTML='<div class="empty" style="grid-column:1/-1">Закрытых кейсов пока нет. Посети магазин!</div>';
+ }
+
+ data.cases.forEach((owned,index)=>{
+  const c=owned.id==="free"
+   ?{name:"Ежедневный",category:"grey"}
+   :cases[owned.id];
+
+  if(!c)return;
+  const div=document.createElement("div");
+  div.className="case "+(
+   c.category==="grey"?"grey-border":
+   c.category==="blue"?"blue-border":"red-border"
+  );
+
+  div.innerHTML=`
+   <div class="case-art">${caseArt(c.category,"owned"+index)}</div>
+   <div class="case-name">${c.name}</div>
+   <div class="case-type">ЗАКРЫТЫЙ КЕЙС</div>
+   <button onclick="selectStoredCase(${index})">ОТКРЫТЬ КЕЙС</button>`;
+  cg.appendChild(div);
+ });
+}
+
+function selectStoredCase(index){
+ if(busy)return;
+ if(!data.cases[index])return;
+
+ selectedCase=index;
+ const owned=data.cases[index];
+ const c=owned.id==="free"
+  ?{name:"Ежедневный кейс",category:"grey"}
+  :cases[owned.id];
+
+ document.getElementById("openingName").textContent=c.name;
+ document.getElementById("openingArt").innerHTML=caseArt(c.category,"selected");
+ document.getElementById("roulette").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("startButton").disabled=false;
+ tab("opening",null);
+}
+
+function backToInventory(){
+ if(busy)return;
+ tab("inventory",document.querySelectorAll("nav button")[2]);
+}
+
+function chooseRarity(category){
+ let roll=Math.random()*100;
+ for(const type of Object.keys(rarities)){
+  roll-=probabilities[category][type]||0;
+  if(roll<0)return type;
+ }
+ return "grey";
+}
+
+function chooseItem(c){
+ const type=chooseRarity(c.category);
+ const pool=c.items.map(getItem).filter(x=>x&&x[2]===type);
+
+ if(pool.length){
+  return pool[Math.floor(Math.random()*pool.length)];
+ }
+
+ const all=c.items.map(getItem).filter(Boolean);
+ return all[Math.floor(Math.random()*all.length)];
+}
+
+function randomValue(type){
+ const r=rarities[type];
+ return Math.round((r.min+Math.random()*(r.max-r.min))*100)/100;
+}
+
+function startOpening(){
+ if(busy||selectedCase===null)return;
+
+ const owned=data.cases[selectedCase];
+ if(!owned){
+  alert("Кейс не найден.");
+  backToInventory();
+  return;
+ }
+
+ const c=owned.id==="free"
+  ?{
+   name:"Ежедневный",
+   category:"grey",
+   items:["stone","dust","iron","slate","quartz","ivory","emerald","sapphire","amethyst","sun","cosmos"]
+  }
+  :cases[owned.id];
+
+ if(!c)return;
+
+ busy=true;
+ document.getElementById("startButton").disabled=true;
+
+ currentDrop=chooseItem(c);
+ currentDrop={
+  id:currentDrop[0],
+  value:randomValue(currentDrop[2])
+ };
+
+ runRoulette(c,currentDrop);
+}
+
+// Анимированная прокрутка ленты.
+function runRoulette(c,drop){
+ const roulette=document.getElementById("roulette");
+ const track=document.getElementById("track");
+ const status=document.getElementById("rollStatus");
+
+ roulette.style.display="block";
+ track.innerHTML="";
+ track.style.transition="none";
+ track.style.transform="translateX(0)";
+ status.textContent="Рулетка запускается...";
+
+ const winnerIndex=45;
+ const total=52;
+ const cards=[];
+
+ for(let i=0;i<total;i++){
+  const item=i===winnerIndex?getItem(drop.id):chooseItem(c);
+  const value=i===winnerIndex?drop.value:randomValue(item[2]);
+  const r=rarities[item[2]];
+  const div=document.createElement("div");
+
+  div.className="roll-item";
+  div.style.borderColor=r.color;
+  div.innerHTML=`
+   <div class="roll-art">${svgArt(item[0])}</div>
+   <div class="roll-name">${item[1]}</div>
+   <div class="roll-value">★ ${fmt(value)}</div>`;
+
+  track.appendChild(div);
+  cards.push(div);
+ }
+
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   const frame=roulette.querySelector(".roulette-frame");
+   const target=cards[winnerIndex];
+   const frameRect=frame.getBoundingClientRect();
+   const targetRect=target.getBoundingClientRect();
+
+   const distance=
+    (targetRect.left+targetRect.width/2)-
+    (frameRect.left+frameRect.width/2);
+
+   track.style.transition="transform 6.5s cubic-bezier(.08,.72,.10,1)";
+   track.style.transform=`translateX(${-distance}px)`;
+   status.textContent="Ищем твой предмет...";
+  });
+ });
+
+ setTimeout(()=>{
+  cards[winnerIndex].classList.add("winner");
+  status.textContent="Предмет найден!";
+
+  document.getElementById("resultArt").innerHTML=svgArt(drop.id);
+  const item=getItem(drop.id);
+  const r=rarities[item[2]];
+
+  document.getElementById("resultName").textContent=item[1];
+  document.getElementById("resultRarity").textContent=r.name;
+  document.getElementById("resultRarity").style.color=r.color;
+  document.getElementById("resultValue").textContent="★ "+fmt(drop.value);
+  document.getElementById("result").style.display="block";
+ },6700);
+}
+
+function finishOpening(){
+ if(!busy||selectedCase===null||!currentDrop)return;
+
+ data.cases.splice(selectedCase,1);
+ data.inventory.push({
+  id:currentDrop.id,
+  value:currentDrop.value
+ });
+ data.opened++;
+
+ currentDrop=null;
+ selectedCase=null;
+ busy=false;
+ save();
+
+ document.getElementById("result").style.display="none";
+ document.getElementById("roulette").style.display="none";
+ tab("inventory",document.querySelectorAll("nav button")[2]);
+}
+
+function renderCase(id){
+ const c=cases[id];
+ const color=c.category==="grey"
+  ?"#a4aab5"
+  :c.category==="blue"?"#438fff":"#ed4b4b";
+
+ return `<div class="case ${c.category}-border">
+  <div class="case-art">${caseArt(c.category,id)}</div>
+  <div class="case-name">${c.name}</div>
+  <div class="case-category" style="color:${color}">${c.category.toUpperCase()} CASE</div>
+  <div class="price">★ ${c.price}</div>
+  <button class="secondary" onclick="showDetails('${id}')">СОДЕРЖИМОЕ</button>
+  <button onclick="acquireCase('${id}')">ПОЛУЧИТЬ КЕЙС</button>
+ </div>`;
+}
+
+function renderShop(){
+ for(const id of Object.keys(cases)){
+  const c=cases[id];
+  const target=document.getElementById(
+   c.category==="grey"?"greyCases":
+   c.category==="blue"?"blueCases":"redCases"
+  );
+  target.innerHTML+=renderCase(id);
+ }
+}
+
+function showDetails(id){
+ const c=cases[id];
+ const target=document.getElementById("caseDetailsContent");
+
+ document.getElementById("caseDetails").classList.remove("hidden");
+
+ let html=`
+ <div class="card">
+  <div class="case-art">${caseArt(c.category,id)}</div>
+  <h2>${c.name}</h2>
+  <p class="small">Цена: ${c.price} игровых звёзд</p>
+  <hr>
+  <h3>Вероятности</h3>`;
+
+ for(const type of Object.keys(rarities)){
+  const r=rarities[type];
+  const chance=probabilities[c.category][type];
+
+  html+=`
+   <div style="margin:12px 0">
+    <div style="display:flex;justify-content:space-between;font-size:12px">
+     <b style="color:${r.color}">${r.name}</b>
+     <b>${chance}%</b>
+    </div>
+    <div class="progress" style="margin-top:6px">
+     <div style="width:${chance}%;background:${r.color}"></div>
+    </div>
+   </div>`;
+ }
+
+ html+="<hr><h3>Предметы из кейса</h3><div class='item-grid'>";
+
+ c.items.forEach(id=>{
+  const item=getItem(id);
+  const r=rarities[item[2]];
+
+  html+=`
+   <div class="item" style="border-color:${r.color}">
+    <div class="item-art">${svgArt(item[0])}</div>
+    <div class="item-name">${item[1]}</div>
+    <div class="item-rarity" style="color:${r.color}">${r.name}</div>
+    <div class="item-price">★ ${r.min}–${r.max}</div>
+   </div>`;
+ });
+
+ html+=`
+  </div>
+  <p class="small">После получения кейс появится в инвентаре. Открыть его можно будет там.</p>
+ </div>`;
+
+ target.innerHTML=html;
+ document.getElementById("caseDetails").scrollIntoView({behavior:"smooth"});
+}
+
+function hideDetails(){
+ document.getElementById("caseDetails").classList.add("hidden");
+}
+
+/* ==========================
+   АДМИНИСТРАТИВНАЯ ПАНЕЛЬ
+   ========================== */
+
+function checkAdminCode(){
+ const input=document.getElementById("adminCodeInput");
+ const message=document.getElementById("adminLoginMessage");
+ const entered=input.value.trim().toUpperCase();
+
+ if(entered===ADMIN_CODE){
+  document.getElementById("adminPanel").classList.remove("hidden");
+  message.textContent="Доступ разрешён.";
+  input.value="";
+  updateAdminStats();
+
+  setTimeout(()=>{
+   document.getElementById("adminPanel").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+   });
+  },100);
+ }else{
+  message.textContent="Неверный код доступа.";
+  input.value="";
+ }
+}
+
+function adminMessage(text){
+ document.getElementById("adminMessage").textContent=text;
+}
+
+function adminAddStars(){
+ const field=document.getElementById("adminStars");
+ const amount=Number(field.value);
+
+ if(!Number.isFinite(amount)||amount<=0){
+  adminMessage("Введи корректное количество звёзд.");
+  return;
+ }
+
+ if(amount>1000000){
+  adminMessage("Слишком большое значение.");
+  return;
+ }
+
+ data.balance=Math.round((data.balance+amount)*100)/100;
+ field.value="";
+ save();
+
+ adminMessage("Баланс успешно пополнен на "+fmt(amount)+" ⭐");
+ updateAdminStats();
+}
+
+function adminGiveCase(){
+ const id=document.getElementById("adminCaseSelect").value;
+ const c=cases[id];
+
+ if(!c){
+  adminMessage("Не удалось найти выбранный кейс.");
+  return;
+ }
+
+ data.cases.push({
+  id:id,
+  received:Date.now()
+ });
+
+ save();
+ adminMessage("Кейс «"+c.name+"» добавлен в инвентарь.");
+ updateAdminStats();
+}
+
+function adminResetDaily(){
+ data.day=dayKey();
+ data.daily=0;
+ save();
+
+ adminMessage("Дневной счётчик сброшен.");
+ updateAdminStats();
+}
+
+function updateAdminStats(){
+ const el=document.getElementById("adminStats");
+
+ el.textContent=
+  "Баланс: "+fmt(data.balance)+" ⭐"+
+  " | Закрытых кейсов: "+data.cases.length+
+  " | Предметов: "+data.inventory.length+
+  " | Получено сегодня: "+data.daily+"/10";
+}
+
+function closeAdmin(){
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("adminLoginMessage").textContent="";
+ document.getElementById("adminMessage").textContent="";
+}
+
+/* Ввод кода по Enter */
+document.getElementById("adminCodeInput").addEventListener("keydown",function(e){
+ if(e.key==="Enter")checkAdminCode();
+});
+
+document.getElementById("adminCodeInput").addEventListener("input",function(){
+ this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);
+});
+
+function tab(name,button){
+ if(busy)return;
+
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(name).classList.remove("hidden");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+
+ // При переходе между вкладками начинаем с верхней части страницы.
+ window.scrollTo({top:0,behavior:"instant"});
+}
+
+document.getElementById("freeArt").innerHTML=caseArt("grey","free");
+renderShop();
+render();
+</script>
+</body>
+</html>
+
